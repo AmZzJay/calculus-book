@@ -773,7 +773,10 @@
       <span class="logo-main">วิธีคิด · วิธีทำ</span>
       <span class="logo-sub">คลังสรุปโจทย์แคลคูลัส</span>
     </a>
-    <div class="topbar-right lbl">สมุดบันทึก · พื้นที่ระหว่างเส้นโค้ง</div>
+    <div class="topbar-right" style="display:flex;align-items:center;gap:10px;">
+      <button type="button" class="box lbl" id="soundToggleBtn" aria-label="เปิดหรือปิดเสียงเลื่อนหนังสือ">เสียง: เปิด</button>
+      <span class="lbl">สมุดบันทึก · พื้นที่ระหว่างเส้นโค้ง</span>
+    </div>
   </header>
 
   <!-- Category tabs -->
@@ -1178,6 +1181,142 @@
         return m;
       }
 
+
+      // --- Web Audio API: Tactile book-tick ("ตึกๆๆ") & paper flip sound ---
+      let audioCtx = null;
+      let isSoundEnabled = true;
+      let lastTickIndex = Math.round(INITIAL_S);
+      let lastTickTime = 0;
+
+      const soundToggleBtn = document.getElementById("soundToggleBtn");
+      function updateSoundBtnUI() {
+        if (!soundToggleBtn) return;
+        soundToggleBtn.textContent = isSoundEnabled ? "เสียง: เปิด" : "เสียง: ปิด";
+        soundToggleBtn.style.opacity = isSoundEnabled ? "1" : "0.55";
+      }
+
+      function ensureAudioCtx() {
+        if (!isSoundEnabled) return null;
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      // Unlock AudioContext on first user gesture
+      ["pointerdown", "keydown", "wheel"].forEach((evt) => {
+        window.addEventListener(evt, ensureAudioCtx, { passive: true, once: false });
+      });
+
+      if (soundToggleBtn) {
+        soundToggleBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          isSoundEnabled = !isSoundEnabled;
+          updateSoundBtnUI();
+          if (isSoundEnabled) {
+            ensureAudioCtx();
+            playBookTick(1.0);
+          }
+        });
+      }
+
+      // Warm wooden/cardboard book-spine "ตึก" thud sound
+      function playBookTick(speedFactor = 1.0) {
+        const ctx = ensureAudioCtx();
+        if (!ctx || ctx.state !== "running") return;
+
+        const nowMs = performance.now();
+        if (nowMs - lastTickTime < 28) return; // prevent audio clipping when flicking ultra-fast
+        lastTickTime = nowMs;
+
+        const t = ctx.currentTime;
+        const clampedSpeed = Math.max(0.4, Math.min(2.2, speedFactor));
+        const baseFreq = 145 + Math.min(45, clampedSpeed * 18) + (Math.random() * 10 - 5);
+        const peakGain = Math.min(0.24, 0.09 + clampedSpeed * 0.055);
+
+        // Low-mid body thud ("ตึก")
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(baseFreq, t);
+        osc.frequency.exponentialRampToValueAtTime(52, t + 0.042);
+
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(peakGain, t + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.048);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.052);
+
+        // Crisp paper-edge transient click
+        const bufferSize = Math.floor(ctx.sampleRate * 0.014);
+        const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+        }
+
+        const noise = ctx.createBufferSource();
+        noise.buffer = noiseBuffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(1150, t);
+        filter.Q.setValueAtTime(2.2, t);
+
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(peakGain * 0.45, t);
+        nGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.014);
+
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(ctx.destination);
+        noise.start(t);
+      }
+
+      // Soft paper-turn swish when opening/closing a book
+      function playPaperFlip(opening = true) {
+        const ctx = ensureAudioCtx();
+        if (!ctx || ctx.state !== "running") return;
+
+        const t = ctx.currentTime;
+        const dur = 0.14;
+        const bufferSize = Math.floor(ctx.sampleRate * dur);
+        const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          const env = Math.sin((i / bufferSize) * Math.PI);
+          data[i] = (Math.random() * 2 - 1) * env;
+        }
+
+        const noise = ctx.createBufferSource();
+        noise.buffer = noiseBuffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(opening ? 650 : 950, t);
+        filter.frequency.exponentialRampToValueAtTime(opening ? 1350 : 520, t + dur);
+        filter.Q.setValueAtTime(1.4, t);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(0.09, t + 0.035);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start(t);
+      }
+
       const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       let s = INITIAL_S;
       let T = INITIAL_S;
@@ -1378,6 +1517,7 @@
         detailDialog.style.transformOrigin = `${originX.toFixed(1)}px ${originY.toFixed(1)}px`;
         detailDialog.classList.add("is-open");
         isDetailOpen = true;
+        playPaperFlip(true);
 
         if (sheetAnim) sheetAnim.cancel();
         textAnims.forEach((a) => a.cancel());
@@ -1454,6 +1594,7 @@
       function closeDetail() {
         if (!isDetailOpen) return;
         isDetailOpen = false;
+        playPaperFlip(false);
         if (inkRafId) {
           cancelAnimationFrame(inkRafId);
           inkRafId = null;
@@ -1663,9 +1804,17 @@
           const shiftLoops = Math.round(s / TOTAL_TAPES) * TOTAL_TAPES;
           s -= shiftLoops;
           T -= shiftLoops;
+          lastTickIndex -= shiftLoops;
         }
 
         const roundedS = Math.round(s);
+        if (roundedS !== lastTickIndex) {
+          const stepsCrossed = Math.abs(roundedS - lastTickIndex);
+          const velocity = Math.abs(T - s) + stepsCrossed * 0.4;
+          playBookTick(velocity);
+          lastTickIndex = roundedS;
+        }
+
         const nextBookIdx = ((roundedS % COUNT) + COUNT) % COUNT;
         if (nextBookIdx !== activeBookIdx) {
           const dir = T - s >= 0 ? 1 : -1;
