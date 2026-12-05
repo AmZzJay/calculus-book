@@ -554,11 +554,15 @@
   .d-math {
     font-family: "IBM Plex Sans Thai", sans-serif;
     font-size: 13.5px;
-    line-height: 1.8;
+    line-height: 2.15;
     color: var(--ink);
   }
   .d-math-line {
-    padding: 2px 0;
+    padding: 4px 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px;
   }
   .d-math-ans {
     margin-top: 4px;
@@ -566,6 +570,45 @@
     border-top: 1px solid rgba(20, 20, 20, .14);
     font-weight: 700;
     color: var(--vermilion);
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    line-height: 1.05;
+    margin: 0 2px;
+    font-size: 0.82em;
+  }
+  .frac-num {
+    padding: 0 2px 1px;
+  }
+  .frac-den {
+    padding: 1px 2px 0;
+    border-top: 1.2px solid currentColor;
+  }
+  .d-math sup {
+    font-size: 0.72em;
+    line-height: 0;
+    vertical-align: super;
+  }
+  .int-wrap {
+    display: inline-flex;
+    align-items: center;
+    margin: 0 2px;
+  }
+  .int-sym {
+    font-size: 1.3em;
+    line-height: 1;
+  }
+  .int-bounds {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: 0.68em;
+    line-height: 1;
+    margin-left: 1px;
+    height: 1.55em;
   }
   .d-credit {
     font-family: "IBM Plex Sans Thai", sans-serif;
@@ -595,21 +638,33 @@
   }
   .video-slot {
     width: 100%;
-    max-width: 310px;
-    aspect-ratio: 9 / 15;
+    max-width: 420px;
+    aspect-ratio: 16 / 9;
     max-height: 68vh;
     border: 1.5px solid var(--rule);
     background: #E4E0D8;
     border-radius: 3px;
     position: relative;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 14px;
-    padding: 20px;
+    gap: 12px;
+    padding: 18px;
     text-align: center;
   }
+  .video-slot.has-video {
+    padding: 0;
+    background: #141414;
+  }
+  .video-slot iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+
   .video-slot-circle {
     width: 56px;
     height: 56px;
@@ -877,19 +932,15 @@
         </div>
       </div>
 
-      <!-- Column 2: Teaching Video Clip Placeholder -->
+      <!-- Column 2: Teaching Video Clip -->
       <div class="detail-col-center" id="detailCenterCol">
         <div class="detail-line-mask" style="width: 100%; display: flex; justify-content: center;">
           <div class="detail-line-inner video-slot" id="videoSlot">
-            <!-- ช่องว่างสำหรับใส่แท็ก <video> หรือ <iframe> คลิปสอนในอนาคต -->
             <div class="video-slot-circle">
               <div class="video-slot-tri"></div>
             </div>
-            <div class="video-slot-title">คลิปสอน (ช่องว่าง)</div>
-            <div class="video-slot-note">
-              พื้นที่เว้นว่างสำหรับคลิปสอนอธิบายโจทย์<br />
-              ยังไม่ได้ใส่ไฟล์วิดีโอ (พร้อมนำคลิปมาวางได้ทันที)
-            </div>
+            <div class="video-slot-title">คลิปสอนจาก YouTube</div>
+            <div class="video-slot-note">กำลังจัดทำคลิปสอนสำหรับบทเรียนนี้</div>
           </div>
         </div>
         <div class="lbl d-meta">ช่องวิดีโออธิบายโจทย์</div>
@@ -939,21 +990,24 @@
         return {
           id,
           hasContent: false,
-          title: "ยังไม่มีเนื้อหา",
-          subtitle: "ยังไม่มีเนื้อหา",
+          title: "Coming soon",
+          subtitle: "หมวด" + topicLabel + " · กำลังจัดทำเนื้อหา",
           chapter: chapterCode,
           topic,
-          meta: topicLabel + " · ยังไม่มีเนื้อหา",
-          accent: "#6D6A63",
-          leftHeading: "ยังไม่มีเนื้อหา",
+          meta: topicLabel + " · Coming soon",
+          accent: "#141414",
+          leftHeading: "Coming soon · เร็วๆ นี้",
           steps: [
             {
               label: "สถานะเนื้อหา",
-              lines: ["ยังไม่มีเนื้อหา"]
+              lines: [
+                "กำลังเรียบเรียงโจทย์และวิธีทำใน" + chapterCode,
+                "อัปเดตพร้อมคลิปสอนเร็วๆ นี้"
+              ]
             }
           ],
-          rightCaption: "ยังไม่มีเนื้อหา",
-          rightSubnote: "ยังไม่มีเนื้อหา"
+          rightCaption: "Coming soon",
+          rightSubnote: chapterCode + " · หมวด" + topicLabel + " (กำลังจัดทำกราฟประกอบ)"
         };
       }
 
@@ -972,6 +1026,7 @@
           topic: "AREA",
           meta: "พื้นที่เส้นโค้ง · วิธีทำ 2 รูปแบบ · คำตอบ A = 1/3",
           accent: "#C93B2B",
+          youtubeUrl: "https://youtu.be/3QH6YdL5JqA",
           useHandwrittenGraph: true,
           leftHeading: "โจทย์ & วิธีคิด (2 วิธี)",
           steps: [
@@ -1012,6 +1067,14 @@
       const INITIAL_S = 5 + COUNT;
 
       function renderSpineSVG(book, idx) {
+        const dimOverlay = !book.hasContent
+          ? `
+            <!-- คลุมดำบางๆ โปร่งแสงทับโครงสร้างสันหนังสือเดิม -->
+            <rect x="0" y="0" width="142" height="840" fill="#141414" fill-opacity="0.52" />
+            <text x="71" y="420" text-anchor="middle" dominant-baseline="middle" fill="#FFFFFF" font-family="'IBM Plex Sans Thai', sans-serif" font-weight="600" font-size="34" letter-spacing="0.06em" transform="rotate(-90 71 420)">Coming soon</text>
+          `
+          : "";
+
         return `
           <svg class="book-svg" viewBox="0 0 142 840" xmlns="http://www.w3.org/2000/svg">
             <rect width="142" height="840" fill="#F4F2ED" />
@@ -1023,11 +1086,12 @@
                    <path d="M 28 104 Q 76 92 108 34" fill="none" stroke="#141414" stroke-width="2.2" />`
                 : `<line x1="36" y1="72" x2="106" y2="72" stroke="#6D6A63" stroke-width="2" stroke-dasharray="4 4" />`
             }
-            <text x="71" y="210" text-anchor="start" fill="${book.hasContent ? "#141414" : "#6D6A63"}" font-family="'IBM Plex Sans Thai', sans-serif" font-weight="700" font-size="22" transform="rotate(90 71 210)">${book.title}</text>
+            <text x="71" y="210" text-anchor="start" fill="${book.hasContent ? "#141414" : "#6D6A63"}" font-family="'IBM Plex Sans Thai', sans-serif" font-weight="700" font-size="22" transform="rotate(90 71 210)">${book.hasContent ? book.title : "ยังไม่มีเนื้อหา"}</text>
             <line x1="18" y1="725" x2="124" y2="725" stroke="#141414" stroke-width="1.2" />
             <text x="71" y="754" text-anchor="middle" fill="#1F3FB0" font-family="'IBM Plex Sans Thai', sans-serif" font-weight="600" font-size="13">เล่มที่ ${String(idx + 1).padStart(2, "0")}</text>
             <rect x="30" y="772" width="82" height="30" fill="none" stroke="#141414" stroke-width="1.5" />
             <text x="71" y="792" text-anchor="middle" fill="#141414" font-family="'IBM Plex Sans Thai', sans-serif" font-weight="700" font-size="13">วิธีทำ</text>
+            ${dimOverlay}
           </svg>
         `;
       }
@@ -1036,6 +1100,7 @@
         if (!book.hasContent) {
           return `
             <svg class="book-svg" viewBox="0 0 474 900" xmlns="http://www.w3.org/2000/svg">
+              <!-- โครงสร้างหน้าปกสมุดเดิมทั้งหมด -->
               <rect width="474" height="900" fill="#F4F2ED" />
               <rect x="20" y="20" width="434" height="860" fill="none" stroke="#141414" stroke-width="2" />
               <text x="237" y="64" text-anchor="middle" fill="#6D6A63" font-family="'IBM Plex Sans Thai', sans-serif" font-weight="600" font-size="16">สมุดบันทึก · วิธีคิด · วิธีทำ</text>
@@ -1053,6 +1118,12 @@
               <text x="48" y="852" fill="#6D6A63" font-family="'IBM Plex Sans Thai', sans-serif" font-weight="600" font-size="15">${book.chapter}</text>
               <rect x="348" y="828" width="82" height="34" fill="#6D6A63" />
               <text x="389" y="850" text-anchor="middle" fill="#FFFFFF" font-family="'IBM Plex Sans Thai', sans-serif" font-weight="600" font-size="15">เปิดดู</text>
+
+              <!-- คลุมดำบางๆ โปร่งแสงทับทั้งเล่มให้มองเห็นลายเส้นสมุดข้างใต้ -->
+              <rect x="0" y="0" width="474" height="900" fill="#141414" fill-opacity="0.54" />
+
+              <!-- ตัวอักษรสีขาว Coming soon พาดกลางเล่ม -->
+              <text x="237" y="458" text-anchor="middle" dominant-baseline="middle" fill="#FFFFFF" font-family="'IBM Plex Sans Thai', sans-serif" font-weight="700" font-size="46" letter-spacing="0.05em">Coming soon</text>
             </svg>
           `;
         }
@@ -1453,7 +1524,8 @@
             const renderedLines = linesList
               .map((ln, i) => {
                 const isLastAns = book.hasContent && i === linesList.length - 1 && ln.trim().startsWith("A =");
-                return `<div class="d-math-line ${isLastAns ? "d-math-ans" : ""}">${ln}</div>`;
+                const formatted = book.hasContent ? formatMathLine(ln) : ln;
+                return `<div class="d-math-line ${isLastAns ? "d-math-ans" : ""}">${formatted}</div>`;
               })
               .join("");
             return `
@@ -1466,10 +1538,11 @@
           .join("");
         detailCreditText.textContent = book.hasContent
           ? "เรียบเรียงและแสดงวิธีทำโดยผู้จัดทำ"
-          : "ยังไม่มีเนื้อหา";
+          : "Coming soon · เนื้อหาและคลิปสอนกำลังอยู่ระหว่างการจัดทำ";
         rightCaptionText.textContent = book.rightCaption;
         rightSubnoteText.textContent = book.rightSubnote;
         posterArtworkLayer.innerHTML = renderCoverSVG(book);
+        syncVideoSlotForBook(book);
       }
 
       function resetBlobs(radiusVal = 0) {
@@ -1642,6 +1715,8 @@
           textAnims.forEach((a) => a.cancel());
           textAnims = [];
           resetBlobs(0);
+          videoSlotEl.innerHTML = "";
+          videoSlotEl.classList.remove("has-video");
         };
       }
 
@@ -1731,10 +1806,51 @@
         T = Math.round(T) + 1;
       });
       document.getElementById("playRing").addEventListener("click", openDetail);
+      function makeFrac(num, den) {
+        return `<span class="frac"><span class="frac-num">${num}</span><span class="frac-den">${den}</span></span>`;
+      }
+
+      function formatMathLine(rawLine) {
+        let sLine = rawLine;
+        // Integral limits ∫₀¹
+        sLine = sLine.replace(/∫₀¹/g, `<span class="int-wrap"><span class="int-sym">∫</span><span class="int-bounds"><span>1</span><span>0</span></span></span>`);
+        // Powers with fractions: x^(1/2), x^(3/2), y^(1/2), y^(3/2)
+        sLine = sLine.replace(/\^\((\d+)\/(\d+)\)/g, (_, n, d) => `<sup>${makeFrac(n, d)}</sup>`);
+        // Standalone fractions: a/b
+        sLine = sLine.replace(/(\d+)\/(\d+)/g, (_, n, d) => makeFrac(n, d));
+        return sLine;
+      }
+
+      const videoSlotEl = document.getElementById("videoSlot");
+
+      function getYouTubeId(url) {
+        const m = (url || "").match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/);
+        return m ? m[1] : "";
+      }
+
+      function renderVideoClip(url, autoplay = false) {
+        const id = getYouTubeId(url);
+        if (!id) return false;
+        const src = `https://www.youtube.com/embed/${id}?rel=0&playsinline=1${autoplay ? "&autoplay=1" : ""}`;
+        videoSlotEl.classList.add("has-video");
+        videoSlotEl.innerHTML = `<iframe src="${src}" title="คลิปสอนจาก YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+        return true;
+      }
+
+      function syncVideoSlotForBook(book) {
+        if (!renderVideoClip(book.youtubeUrl)) {
+          videoSlotEl.classList.remove("has-video");
+          videoSlotEl.innerHTML = `
+            <div class="video-slot-circle"><div class="video-slot-tri"></div></div>
+            <div class="video-slot-title">Coming soon</div>
+            <div class="video-slot-note">กำลังจัดทำคลิปสอนสำหรับบทเรียนนี้</div>
+          `;
+        }
+      }
+
       document.getElementById("watchFilmBtn").addEventListener("click", () => {
-        const slot = document.getElementById("videoSlot");
-        slot.style.borderColor = "#1F3FB0";
-        slot.querySelector(".video-slot-title").textContent = "ช่องว่างคลิปสอนพร้อมใช้งาน";
+        const book = BOOKS[activeBookIdx];
+        if (book) renderVideoClip(book.youtubeUrl, true);
       });
       document.getElementById("closeDetailBtn").addEventListener("click", closeDetail);
 
